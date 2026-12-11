@@ -8,6 +8,6 @@ RUN npm run build
 
 # Stage 2 - serve
 # The platform base image already carries Alpine's security fixes.
-FROM ghcr.io/cujarrett/base-nginx:1.31-alpine@sha256:c155c04dbca08623905a575fc764c09534d0fec8e165d106b7d1349b8472371c
+FROM ghcr.io/cujarrett/base-nginx:1.31-alpine@sha256:d2bb83827563cc7543b64f5db8eb94d4288331751a4c3abf8d5e6955659f182b
 COPY --from=build /app/dist/my-vinyl/browser /usr/share/nginx/html
 EXPOSE 80
