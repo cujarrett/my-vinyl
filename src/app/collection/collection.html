@@ -1,60 +1,48 @@
-<main class="collection-page">
-  <header class="collection-header">
-    <div class="search-wrapper">
-      <form class="search-form" (submit)="submit(); $event.preventDefault()">
-        <input
-          class="search-input"
-          type="text"
-          placeholder="Discogs username&hellip;"
-          [value]="usernameInput()"
-          (input)="usernameInput.set($any($event.target).value)"
-          aria-label="Discogs username"
-        />
-        <button class="search-btn" type="submit" [disabled]="loading()">Search</button>
-        <div class="sort-toggle" role="group" aria-label="Sort order">
-          <button class="sort-btn" [class.active]="sortMode() === 'year'" (click)="sortMode.set('year')" title="Sort A–Z by artist">A–Z</button>
-          <button class="sort-btn" [class.active]="sortMode() === 'added'" (click)="sortMode.set('added')" title="Sort by recently added">New</button>
-        </div>
-      </form>
-      <p class="search-hint">Browse any <a href="https://www.discogs.com/" target="_blank" rel="noopener">Discogs</a> user's collection.</p>
-    </div>
-  </header>
-  <div class="collection-body">
-    @if (error()) {
-      <div class="error-state" role="alert">
-        <p>{{ error() }}</p>
-      </div>
-    } @else if (loading() && cols() === 0) {
-      <div class="loading-state" role="status" aria-label="Loading collection" aria-busy="true">
-        <div class="spinner" aria-hidden="true"></div>
-        <p>{{ count() > 0 ? count() + ' loaded…' : 'Loading…' }}</p>
-      </div>
-    } @else if (collection().length === 0) {
-      <div class="empty-state">
-        <p>No records found in your collection.</p>
-      </div>
-    } @else {
-      <ul class="collection-grid" [style]="gridStyle()" aria-label="Vinyl records">
-        @for (item of collection(); track item.id) {
-          <li [style.--fade-delay]="(Math.random()).toFixed(2) + 's'">
-            <app-vinyl-card [item]="item" />
-          </li>
-        }
-      </ul>
-    }
+<header class="site-header">
+  <h1 class="brand"><img src="logo.png" alt="My Vinyl" width="135" height="56" /></h1>
+  <form class="search-form" role="search" (submit)="submit(); $event.preventDefault()">
+    <input
+      class="search-input"
+      type="search"
+      placeholder="Search any Discogs username"
+      aria-label="Discogs username"
+      autocapitalize="none"
+      autocorrect="off"
+      spellcheck="false"
+      [value]="usernameInput()"
+      (input)="usernameInput.set($any($event.target).value)"
+    />
+    <button class="search-btn" type="submit">Search</button>
+  </form>
+  <div class="sort-toggle" role="group" aria-label="Sort order">
+    <button class="sort-btn" type="button" [attr.aria-pressed]="sortMode() === 'artist'" (click)="setSort('artist')">A–Z</button>
+    <button class="sort-btn" type="button" [attr.aria-pressed]="sortMode() === 'added'" (click)="setSort('added')">Latest</button>
+  </div>
+</header>
+
+<main class="collection">
+  <div class="collection-title">
+    <h2>{{ username() }}</h2>
+    <p role="status">
+      @if (loading()) {
+        Loading {{ items().length }} of {{ total() || '…' }} records
+      } @else if (!error()) {
+        {{ total() }} {{ total() === 1 ? 'record' : 'records' }}
+      }
+    </p>
   </div>
 
-  <footer class="collection-footer">
-    <span class="footer-status">
-      @if (loading() && count() > 0) {
-        <span class="footer-spinner" aria-hidden="true"></span>
-        {{ count() }} loaded&hellip;
-      } @else if (!loading() && count() > 0) {
-        {{ count() }} albums
+  @if (error()) {
+    <p class="error-state" role="alert">{{ error() }}</p>
+  } @else {
+    <ul class="collection-grid" aria-label="Vinyl records">
+      @for (item of collection(); track item.id) {
+        <li><app-vinyl-card [item]="item" /></li>
       }
-    </span>
-    <span class="footer-credit">
-      Made by <a href="https://mattjarrett.dev/" target="_blank" rel="noopener">Matt Jarrett</a> with &hearts; and <a href="https://www.discogs.com/" target="_blank" rel="noopener">Discogs</a>
-    </span>
-  </footer>
+    </ul>
+  }
 </main>
+
+<footer class="site-footer">
+  Made by <a href="https://mattjarrett.dev/" target="_blank" rel="noopener">Matt Jarrett</a> with &hearts; and <a href="https://www.discogs.com/" target="_blank" rel="noopener">Discogs</a>
+</footer>

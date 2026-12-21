@@ -15,6 +15,7 @@ const mockPage: CollectionPage = {
       year: 1969,
       label: 'Apple',
       cover_url: 'https://example.com/abbey.jpg',
+      date_added: '2024-01-01T00:00:00-07:00',
     },
   ],
   page: 1,
@@ -40,32 +41,17 @@ describe('VinylService', () => {
 
   afterEach(() => http.verify())
 
-  it('fetches page 1 with default params when no username given', () => {
-    service.getCollection().subscribe()
-    const req = http.expectOne((r) => r.url.includes('/collection'))
-    expect(req.request.urlWithParams).toContain('page=1')
-    expect(req.request.urlWithParams).toContain('per_page=50')
-    expect(req.request.urlWithParams).not.toContain('username')
-    req.flush(mockPage)
-  })
-
-  it('includes username param when provided', () => {
-    service.getCollection('tom').subscribe()
+  it('sends the username, page and sort', () => {
+    service.getCollection('tom', 3, 'added').subscribe()
     const req = http.expectOne((r) => r.url.includes('/collection'))
     expect(req.request.urlWithParams).toContain('username=tom')
-    req.flush(mockPage)
-  })
-
-  it('includes page and per_page params', () => {
-    service.getCollection('tom', 3, 25).subscribe()
-    const req = http.expectOne((r) => r.url.includes('/collection'))
     expect(req.request.urlWithParams).toContain('page=3')
-    expect(req.request.urlWithParams).toContain('per_page=25')
+    expect(req.request.urlWithParams).toContain('sort=added')
     req.flush(mockPage)
   })
 
   it('returns the response as CollectionPage', (done) => {
-    service.getCollection('tom').subscribe((page) => {
+    service.getCollection('tom', 1, 'artist').subscribe((page) => {
       expect(page.releases).toHaveLength(1)
       expect(page.pages).toBe(2)
       expect(page.items).toBe(75)

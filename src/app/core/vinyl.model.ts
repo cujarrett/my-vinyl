@@ -1,3 +1,6 @@
+// artist: A to Z. added: newest first. The API accepts the same two words.
+export type SortMode = 'artist' | 'added'
+
 export interface CollectionItem {
   id: number
   artist: string
@@ -14,3 +17,6 @@ export interface CollectionPage {
   pages: number
   items: number // total count
 }
+
+// Discogs adds "(2)" to tell same-named artists apart. Nobody files by it.
+export const artistName = (name: string) => name.replace(/\s*\(\d+\)$/, '').trim()

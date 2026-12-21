@@ -12,7 +12,7 @@ Before telling the user to commit, always run `/security-review`. It reviews the
 
 ## What this app is
 
-A single-page Angular app that browses any [Discogs](https://www.discogs.com/) user's vinyl record collection. The user types a Discogs username into the search bar; the app pages through the Discogs-backed API and renders the collection as a responsive square grid of album covers. Hovering a card shows a popup with artist, title, year, and label. Clicking a card opens the release on Discogs in a new tab.
+A single-page Angular app that browses any [Discogs](https://www.discogs.com/) user's vinyl record collection. The user types a Discogs username into the search bar; the app pages through the Discogs-backed API and renders the collection as a scrolling grid of album covers. Each cover has the artist, title and year under it. Clicking a card opens the release on Discogs in a new tab. With no username it shows `cujarrett`.
 
 The backend API URL is read from `/config.json` at load, so one image runs in any environment. The platform serves it from the Spa's `publicConfig`; `public/config.json` is the dev default that prod overrides. The frontend is a pure static Angular build served by nginx in a Docker container.
 
@@ -35,11 +35,11 @@ src/app/
   app.routes.ts          # Routes (single route → Collection)
   app.ts                 # Root component
   collection/
-    collection.ts        # Main page component: fetches pages, owns grid state
+    collection.ts        # Main page component: fetches pages, owns the sort
     collection.html
     collection.css
     vinyl-card/
-      vinyl-card.ts      # Card component: hover popup, link to Discogs
+      vinyl-card.ts      # Card component: cover, caption, link to Discogs
       vinyl-card.html
       vinyl-card.css
   core/
@@ -55,7 +55,7 @@ public/
 - **Signals over observables** for component state. `computed()` for derived values. `firstValueFrom()` to bridge HTTP observables into the async fetch loop.
 - **No state management library.** Keep state in the component that owns it.
 - **`ChangeDetectionStrategy.OnPush`** on every component.
-- **CSS custom properties** for theming (`--color-accent`, `--color-surface`, `--color-border`, `--color-text-primary`, `--color-text-secondary`, `--color-error`, `--font-sans`). Defined in `src/styles.css`.
+- **CSS custom properties** for theming (`--color-accent`, `--color-surface`, `--color-border`, `--color-text-primary`, `--color-text-secondary`, `--color-error`, `--font-sans`). Defined in `src/styles.css`. Every colour is sampled from the logo in `public/logo.png`.
 - **No external component libraries.** Plain HTML + CSS only.
 - **Grug-brained.** See [Philosophy](#philosophy-grug-brained-development) below.
 
@@ -74,21 +74,20 @@ public/
 
 ## Grid layout
 
-Column count is a `computed` derived from `vpWidth`, `vpHeight`, and `totalItems` signals. It targets a roughly square overall grid based on the viewport aspect ratio:
+CSS sizes the grid in `collection.css`. The page scrolls.
 
-```ts
-cols = Math.max(1, Math.round(Math.sqrt(n * W / H)))
-```
+- **Desktop:** as many columns as fit with covers at least 11rem wide. That is 7 columns on a 1440px screen.
+- **Phone:** two columns.
+- **3 records:** they sit at the same size as any other cover, at the start of the row.
+- **5,000 records:** `MAX_ITEMS` caps the load. `content-visibility` skips cards far off screen.
 
-Resize is handled via `@HostListener('window:resize')` updating `vpWidth`/`vpHeight` signals, which re-derives `cols` automatically.
+## Loading
+
+The API sorts each page, by artist or by date added. New pages land at the end of the grid, so covers on screen stay put. Changing the sort mid-load starts the load again in the new order. A finished collection is sorted in the browser.
 
 ## Content moderation
 
-Specific release IDs can be flagged to show a blurred cover instead of the original image. Currently flagged:
-
-- `33280299`: Dr. Dre, *2001* (not HR-friendly)
-
-Handled directly in `vinyl-card.html` with `@if (item().id === ...)`. Add new IDs there if needed.
+`REDACTED_IDS` in `vinyl-card.ts` lists releases that show a blurred cover. Add new IDs there.
 
 ## Commands
 
